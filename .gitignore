@@ -1,0 +1,24 @@
+# Build artifacts
+*.zip
+/build/
+/dist/
+
+# Dependencies (this plugin ships none; ignored so a stray install never gets committed)
+/vendor/
+/node_modules/
+
+# Logs and local test output
+*.log
+.phpunit.result.cache
+
+# Editors
+.idea/
+.vscode/
+*.sublime-*
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
