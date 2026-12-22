@@ -298,6 +298,7 @@ m365om_check( 'Two Person' === $addresses[1]['name'] && 'two@example.com' === $a
 
 $addresses = $mailer->parse_addresses( array( 'a@example.com', '"Quoted, Name" <b@example.com>', 'garbage', '' ) );
 m365om_check( 2 === count( $addresses ), 'array input drops invalid addresses' );
+m365om_check( 'Quoted, Name' === $addresses[1]['name'] && 'b@example.com' === $addresses[1]['email'], 'quoted recipient keeps comma' );
 
 $addresses = $mailer->parse_addresses( array( 'dup@example.com', 'DUP@example.com' ) );
 m365om_check( 1 === count( $addresses ), 'duplicate recipients collapse' );
@@ -313,9 +314,9 @@ $message = $mailer->build_message(
 		'message' => '<h1>Hi</h1>',
 		'headers' => array(
 			'Content-Type: text/html; charset=UTF-8',
-			'Cc: cc1@example.com, CC Two <cc2@example.com>',
-			'Bcc: bcc@example.com',
-			'Reply-To: reply@example.com',
+			'Cc: cc1@example.com, "Team, Cc" <cc2@example.com>',
+			'Bcc: "Team, Bcc" <bcc@example.com>',
+			'Reply-To: "Team, Reply-To" <reply@example.com>',
 			'X-Custom-Tag: order-123',
 			'X-Mailer: something',
 		),
@@ -323,6 +324,9 @@ $message = $mailer->build_message(
 );
 
 m365om_check( is_array( $message ), 'HTML message builds' );
+m365om_check( 'Team, Reply-To' === $message['replyTo'][0]['emailAddress']['name'], 'Reply-To preserves quoted comma' );
+m365om_check( 'Team, Bcc' === $message['bccRecipients'][0]['emailAddress']['name'], 'Bcc preserves quoted comma' );
+m365om_check( 'Team, Cc' === $message['ccRecipients'][1]['emailAddress']['name'], 'Cc preserves quoted comma' );
 m365om_check( 'HTML' === $message['body']['contentType'], 'text/html header selects HTML body' );
 m365om_check( false === strpos( $message['subject'], "\n" ), 'subject newlines stripped' );
 m365om_check( 2 === count( $message['ccRecipients'] ), 'CC recipients parsed' );

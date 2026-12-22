@@ -304,15 +304,15 @@ class M365OM_Mailer {
 					break;
 
 				case 'cc':
-					$parsed['cc'] = array_merge( $parsed['cc'], explode( ',', $content ) );
+					$parsed['cc'][] = $content;
 					break;
 
 				case 'bcc':
-					$parsed['bcc'] = array_merge( $parsed['bcc'], explode( ',', $content ) );
+					$parsed['bcc'][] = $content;
 					break;
 
 				case 'reply-to':
-					$parsed['reply_to'] = array_merge( $parsed['reply_to'], explode( ',', $content ) );
+					$parsed['reply_to'][] = $content;
 					break;
 
 				default:
@@ -355,7 +355,13 @@ class M365OM_Mailer {
 				continue;
 			}
 
-			foreach ( explode( ',', $entry ) as $part ) {
+			// Skip quoted display names so only commas between addresses split the list.
+			$parts = preg_split( '/"(?:[^"\\\\]++|\\\\.)*+"(*SKIP)(*F)|,/', $entry );
+			if ( false === $parts ) {
+				continue;
+			}
+
+			foreach ( $parts as $part ) {
 				$part = trim( $part );
 
 				if ( '' !== $part ) {
